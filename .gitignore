@@ -1,0 +1,25 @@
+__pycache__/
+.claude/
+.codex/
+*.pyc
+.env
+.venv/
+venv/
+.ipynb_checkpoints/
+
+data/raw/
+data/external/
+*.zip
+
+# Keep the prepared demo_route.csv tracked; ignore regenerable CLI outputs.
+data/processed/*_filtered.csv
+data/processed/*_metrics.json
+
+# Build / editable-install / test artifacts
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Editor
+.vscode/

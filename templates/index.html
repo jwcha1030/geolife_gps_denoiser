@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GeoLife Kalman GPS 노이즈 제거기</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header>
+    <h1>GeoLife Kalman GPS 노이즈 제거기</h1>
+    <p>실제 GPS 이동 경로에 Kalman Filter를 적용해 위치 흔들림을 줄이는 웹 데모</p>
+  </header>
+
+  <main>
+    <section class="map-panel">
+      <div id="map"></div>
+      <div class="legend">
+        <span><i class="swatch raw"></i> 원본 GPS</span>
+        <span><i class="swatch filt"></i> Kalman 필터 결과</span>
+        <span><i class="swatch start"></i> 시작</span>
+        <span><i class="swatch end"></i> 종료</span>
+      </div>
+      <div class="map-note">
+        GeoLife 예제 경로는 중국 베이징 GPS 데이터입니다. 배경 지도 글자는 OpenStreetMap 타일의 현지 표기라 중국어로 보일 수 있습니다.
+      </div>
+    </section>
+
+    <aside class="controls">
+      <label>경로 파일
+        <select id="route">
+          {% for r in routes %}
+          <option value="{{ r }}" {% if r == default_route %}selected{% endif %}>{{ r }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>프로세스 분산 <span class="val" id="pvVal"></span>
+        <input type="range" id="processVariance" min="0.01" max="20" step="0.01"
+               value="{{ default_process_variance }}" />
+      </label>
+
+      <label>측정 분산 <span class="val" id="mvVal"></span>
+        <input type="range" id="measurementVariance" min="1" max="200" step="1"
+               value="{{ default_measurement_variance }}" />
+      </label>
+
+      <label class="check"><input type="checkbox" id="useSmoother" /> RTS smoother 사용</label>
+      <label class="check"><input type="checkbox" id="injectNoise" /> 발표용 GPS 잡음 추가</label>
+
+      <label id="noiseRow" class="hidden">잡음 표준편차 (m) <span class="val" id="noiseVal"></span>
+        <input type="range" id="injectNoiseM" min="1" max="50" step="1" value="10" />
+      </label>
+
+      <button id="runBtn">필터 실행</button>
+      <div id="status"></div>
+    </aside>
+  </main>
+
+  <section class="metrics" id="metrics"></section>
+
+  <section class="charts">
+    <div class="chart-card">
+      <h3>시간별 보정 거리</h3>
+      <canvas id="correctionChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>속도: 원본 vs 필터 결과</h3>
+      <canvas id="speedChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>로컬 XY 경로 (오프라인 예비 그래프)</h3>
+      <canvas id="xyChart"></canvas>
+    </div>
+  </section>
+
+  <section class="logs">
+    <h3>실행 로그</h3>
+    <pre id="log"></pre>
+  </section>
+
+  <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
